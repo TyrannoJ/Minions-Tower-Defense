@@ -13,37 +13,37 @@ func _ready() -> void:
 	damage_area.kill.connect(on_kill)
 	
 func check_fence_proximity(pos):
-	
-	if pos.x==position.x:
-		#print("a")
-		if pos.z==position.z-1:
-			#print("1")
-			var fe=fence_extension.instantiate()
-			add_child(fe)
-			fe.position.z=-0.5
-			fe.rotation.y=PI/2
-			fence_extensions[0]=fe
-		if pos.z==position.z+1:
-			#print("2")
-			var fe=fence_extension.instantiate()
-			add_child(fe)
-			fe.position.z=0.5
-			fe.rotation.y=PI/2
-			fence_extensions[1]=fe
-	if pos.z==position.z:
-		#print("b")
-		if pos.x==position.x-1:
-			#print("3")
-			var fe=fence_extension.instantiate()
-			add_child(fe)
-			fe.position.x=-0.5
-			fence_extensions[2]=fe
-		if pos.x==position.x+1:
-			#print("4")
-			var fe=fence_extension.instantiate()
-			add_child(fe)
-			fe.position.x=0.5
-			fence_extensions[3]=fe
+	if damage_area.health==start_health:
+		if pos.x==position.x:
+			#print("a")
+			if pos.z==position.z-1:
+				#print("1")
+				var fe=fence_extension.instantiate()
+				add_child(fe)
+				fe.position.z=-0.5
+				fe.rotation.y=PI/2
+				fence_extensions[0]=fe
+			if pos.z==position.z+1:
+				#print("2")
+				var fe=fence_extension.instantiate()
+				add_child(fe)
+				fe.position.z=0.5
+				fe.rotation.y=PI/2
+				fence_extensions[1]=fe
+		if pos.z==position.z:
+			#print("b")
+			if pos.x==position.x-1:
+				#print("3")
+				var fe=fence_extension.instantiate()
+				add_child(fe)
+				fe.position.x=-0.5
+				fence_extensions[2]=fe
+			if pos.x==position.x+1:
+				#print("4")
+				var fe=fence_extension.instantiate()
+				add_child(fe)
+				fe.position.x=0.5
+				fence_extensions[3]=fe
 
 func _process(delta: float) -> void:
 	middle_mesh.scale.x=damage_area.health/start_health
@@ -69,7 +69,7 @@ func on_kill():
 	queue_free()
 			
 func check_fence_destruction(pos,type):
-	if type==0:
+	if type==0 and damage_area.health==start_health:
 		if pos.x==position.x:
 			if pos.z==position.z-1:
 				#print("1")

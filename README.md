@@ -120,7 +120,7 @@ Your job is to defend your castle from the red minions by controlling your minio
 - spawner minion
 - mae damage_area independent scene
 - clean up handle_building
-- developer mode
+- fix stuff at restart (buildings, enemy spawners)
 - cool animation for players spawn
 
 
@@ -155,3 +155,5 @@ Your job is to defend your castle from the red minions by controlling your minio
 - only spawn players in play mode 
 - stop marking when in build mode
 - maybe change deletion
+
+- developer mode

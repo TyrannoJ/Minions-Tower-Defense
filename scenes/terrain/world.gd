@@ -84,7 +84,7 @@ extends Node3D
 @onready var load_bar=$CanvasLayer/Loading_screen/VBoxContainer/load_bar
 @onready var spawner_button=$CanvasLayer/build_bar/Panel/HBoxContainer/spawner_button
 @export var player_spawner:PackedScene
-
+var build_buttons
 var time_survived=0
 
 const RAY_LENGTH=1000
@@ -135,6 +135,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		
 
 func _ready() -> void:
+	build_buttons=[fence_button,catapult_button,tower_button,spawner_button]
 	important_controls=[tool_bar,controls,build_bar]
 	#var walls=[wall_up,wall_down,wall_left,wall_right]
 	#for wa in walls:
@@ -226,10 +227,10 @@ func prepare_grid():
 			var pos=Vector3i(x,-1,z)
 			build_grid.set_cell_item(pos,GridMap.INVALID_CELL_ITEM)
 			
-	for x in range(22,33):
-		for z in range(-6,6):
-			var pos=Vector3i(x,-1,z)
-			build_grid.set_cell_item(pos,GridMap.INVALID_CELL_ITEM)
+	#for x in range(22,33):
+		#for z in range(-6,6):
+			#var pos=Vector3i(x,-1,z)
+			#build_grid.set_cell_item(pos,GridMap.INVALID_CELL_ITEM)
 func add_base():
 	if base !=null:
 		base.queue_free()
@@ -353,16 +354,18 @@ func _process(delta: float) -> void:
 	#print(Engine.get_frames_per_second())
 	if Global.current_tool==0:
 		target_area.position.y=0
-		handle_playing()
+		if !loose:
+			handle_playing()
 		build_position_mesh.hide()
 		build_bar.hide()
 	elif Global.current_tool==1:
 		build_bar.show()
 		target_area.position.y=0
-		handle_building()
+		if !loose:
+			handle_building()
 		#build_position_mesh.show()
 	hide_navigation_indicator()
-	
+	Global.loose=loose
 	Global.containment_size=containment_slider.value
 	Global.containment_size=containment_slider.value
 	Global.player_number=len(blue_persons)
@@ -420,50 +423,54 @@ func handle_tools():
 		#Global.build_mode=0
 	#if Input.is_action_just_pressed("tool3"):
 		#Global.current_tool=2
-	if Input.is_action_just_pressed("change_mode"):
-		
+	if !loose:
+		if Input.is_action_just_pressed("change_mode"):
+			
+			if Global.current_tool==0:
+				Global.current_tool=1
+				
+				if drag_marker.visible:
+					mark_players(Vector3.ZERO)
+					player_indicator.hide()
+			elif Global.current_tool==1:
+				Global.current_tool=0
 		if Global.current_tool==0:
-			Global.current_tool=1
-			Global.build_mode=0
-			if drag_marker.visible:
-				mark_players(Vector3.ZERO)
-				player_indicator.hide()
-		elif Global.current_tool==1:
-			Global.current_tool=0
-	if Global.current_tool==0:
-		tool_label.text="normal mode"
-	else:
-		tool_label.text="build mode"
-		if Input.is_action_just_pressed("mode1"):
-			Global.build_mode=0
-		if Input.is_action_just_pressed("mode2"):
-			Global.build_mode=1
-		if Input.is_action_just_pressed("mode3"):
-			Global.build_mode=2
+			tool_label.text="normal mode"
+		else:
+			tool_label.text="build mode"
+			if Input.is_action_just_pressed("mode1"):
+				Global.build_mode=0
+			if Input.is_action_just_pressed("mode2"):
+				Global.build_mode=1
+			if Input.is_action_just_pressed("mode3"):
+				Global.build_mode=2
+			if Input.is_action_just_pressed("mode4"):
+				Global.build_mode=3
 
+			
 		
-	
-	
-	tool_label.text=str(tools[Global.current_tool])
+		
+		tool_label.text=str(tools[Global.current_tool])
 func handle_movement():
-	if Input.is_action_pressed("speed_up"):
-		speed_factor=3
-	else:
-		speed_factor=1
-	if Input.is_action_pressed("forward") and !wall_up_notifier.is_on_screen():
-		camera_pivot.position.z-=0.3*speed_factor
-	if Input.is_action_pressed("back") and !wall_down_notifier.is_on_screen():
-		camera_pivot.position.z+=0.3*speed_factor
-	if Input.is_action_pressed("left") and !wall_left_notifier.is_on_screen():
-		camera_pivot.position.x-=0.3*speed_factor
-	if Input.is_action_pressed("right") and !wall_right_notifier.is_on_screen():
-		camera_pivot.position.x+=0.3*speed_factor
-	if Input.is_action_pressed("up") and !wall_up_notifier.is_on_screen() and !wall_down_notifier.is_on_screen() and !wall_left_notifier.is_on_screen() and !wall_right_notifier.is_on_screen():
-		camera_pivot.position.y+=0.3*speed_factor
-	if Input.is_action_pressed("down") and camera_pivot.position.y>8:
-		camera_pivot.position.y-=0.3*speed_factor
-	
-	Global.camera_position=camera_pivot.position
+	if !loose:
+		if Input.is_action_pressed("speed_up"):
+			speed_factor=3
+		else:
+			speed_factor=1
+		if Input.is_action_pressed("forward") and !wall_up_notifier.is_on_screen():
+			camera_pivot.position.z-=0.3*speed_factor
+		if Input.is_action_pressed("back") and !wall_down_notifier.is_on_screen():
+			camera_pivot.position.z+=0.3*speed_factor
+		if Input.is_action_pressed("left") and !wall_left_notifier.is_on_screen():
+			camera_pivot.position.x-=0.3*speed_factor
+		if Input.is_action_pressed("right") and !wall_right_notifier.is_on_screen():
+			camera_pivot.position.x+=0.3*speed_factor
+		if Input.is_action_pressed("up") and !wall_up_notifier.is_on_screen() and !wall_down_notifier.is_on_screen() and !wall_left_notifier.is_on_screen() and !wall_right_notifier.is_on_screen():
+			camera_pivot.position.y+=0.3*speed_factor
+		if Input.is_action_pressed("down") and camera_pivot.position.y>8:
+			camera_pivot.position.y-=0.3*speed_factor
+		
+		Global.camera_position=camera_pivot.position
 	
 func set_map_size():
 	wall_positions[0].x=size_slider.value
@@ -885,7 +892,7 @@ func _on_restart_pressed() -> void:
 	for c in Global.catapults:
 		c.kill()
 	for s in Global.spawners:
-		s.queue_free()
+		s.on_kill()
 	Global.fences.clear()
 	Global.towers.clear()
 	Global.catapults.clear()
@@ -960,6 +967,9 @@ func _on_quit_pressed() -> void:
 
 
 func _on_start_pressed() -> void:
+	start_game()
+
+func start_game():
 	start_new_round()
 	time_survived=0
 	Global.enemys_to_spawn=10
@@ -967,8 +977,6 @@ func _on_start_pressed() -> void:
 	enemy_spawns.start()
 	round_infos.show()
 	menu.hide()
-
-
 func _on_help_pressed() -> void:
 	show_explanations.button_pressed=true
 	Global.explanations=true
@@ -1002,34 +1010,20 @@ func handle_building():
 	#print(get_mouse_raycast().position.y)
 	var mouse_position=get_viewport().get_mouse_position()
 	var mat=build_position_mesh.get_active_material(0)
-	
+	for b in build_buttons:
+		b.theme_type_variation=""
 	if Global.build_mode==0:
 		fence_button.theme_type_variation= "selected"
-		catapult_button.theme_type_variation= ""
-		tower_button.theme_type_variation=""
-		spawner_button.theme_type_variation=""
 	elif Global.build_mode==1:
 		catapult_button.theme_type_variation= "selected"
-		fence_button.theme_type_variation= ""
-		tower_button.theme_type_variation=""
-		spawner_button.theme_type_variation=""
 	elif Global.build_mode==2:
 		tower_button.theme_type_variation= "selected"
-		fence_button.theme_type_variation= ""
-		catapult_button.theme_type_variation=""
-		spawner_button.theme_type_variation=""
 	elif Global.build_mode==3:
-		tower_button.theme_type_variation= ""
-		fence_button.theme_type_variation= ""
-		catapult_button.theme_type_variation=""
 		spawner_button.theme_type_variation="selected"
 	var on_controls=false
 	for control in important_controls:
 		if mouse_position.y>control.position.y and mouse_position.y<control.position.y+control.size.y and mouse_position.x<control.position.x+build_bar.size.x and mouse_position.x>control.position.x:
 			on_controls=true
-	
-		
-		
 	if !on_controls:
 		var buildable=true
 		build_position_mesh.show()
@@ -1037,250 +1031,262 @@ func handle_building():
 			mat.albedo_color=Color.from_hsv(0.467, 0.0, 0.209, 0.502)
 			buildable=false
 			#build_position_mesh.hide()
+		var height=0
+		var build_pos=Vector3.ZERO
+		var grid_pos_distance=0
+		var grid_size=0
+		var price=0
+		var build_list:=[]
+		match Global.build_mode:
+			0:
+				build_position_mesh.scale.x=0.5
+				build_position_mesh.scale.z=0.5
+				height=1
+				grid_pos_distance=0
+				grid_size=0
+				price=1
+				build_list=Global.fences
+			1:
+				build_position_mesh.scale.x=3
+				build_position_mesh.scale.z=3
+				height=0.5
+				grid_pos_distance=2
+				grid_size=5
+				price=10
+				build_list=Global.catapults
+			2:
+				build_position_mesh.scale.x=4
+				build_position_mesh.scale.z=4
+				height=2.5
+				grid_pos_distance=3
+				grid_size=7
+				price=5
+				build_list=Global.catapults
+			3:
+				build_position_mesh.scale.x=6
+				build_position_mesh.scale.z=6
+				height=2.5
+				grid_pos_distance=5
+				grid_size=11
+				price=15
+				build_list=Global.spawners
+		var pos=get_mouse_raycast().position
 		if Global.build_mode==0:
-			build_position_mesh.scale.x=0.5
-			build_position_mesh.scale.z=0.5
-			#build_position_mesh.position=Vector3(2*floorf((get_mouse_raycast().position.x+1)/2),-0.4,2*floorf((get_mouse_raycast().position.z+1)/2))
-			build_position_mesh.position=Vector3(floorf((get_mouse_raycast().position.x))+0.5,-0.4,floorf((get_mouse_raycast().position.z))+0.5)
-			var pos=get_mouse_raycast().position
+			build_position_mesh.position=Vector3(floorf((pos.x))+0.5,-0.4,floorf((pos.z))+0.5)
+			build_pos=Vector3(floorf((pos.x))+0.5,height,floorf((pos.z))+0.5)
+		else:
+			build_position_mesh.position=Vector3(floorf((pos.x+0.5)),-0.4,floorf((pos.z+0.5)))
+			build_pos=Vector3(floorf((pos.x+0.5)),height,floorf((pos.z+0.5)))
+		#var build_pos
+		var grid_pos=Vector3i(int(floorf(build_pos.x+grid_pos_distance)),-1,int(floorf(build_pos.z+grid_pos_distance)))
+		if check_players_in_area():
+			mat.albedo_color=Color.from_hsv(0.467, 0.0, 0.209, 0.502)
+			buildable=false
 			
-			#var fence_pos=Vector3(2*floorf((pos.x+1)/2),1,2*floorf((pos.z+1)/2))
-			var fence_pos=Vector3(floorf((pos.x))+0.5,1,floorf((pos.z))+0.5)
-			
-			var grid_pos=Vector3i(int(floorf(fence_pos.x)),-1,int(floorf(fence_pos.z)))
-			#for x in range(grid_pos.x-1,grid_pos.x+1):
-				#for z in range(grid_pos.z-1,grid_pos.z+1):
-			if build_grid.get_cell_item(grid_pos) == build_grid.INVALID_CELL_ITEM:
-				mat.albedo_color=Color.from_hsv(0.467, 0.0, 0.209, 0.502)
-				buildable=false
-			
-			if check_players_in_area():
-				mat.albedo_color=Color.from_hsv(0.467, 0.0, 0.209, 0.502)
-				buildable=false
-			if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-				
-				Global.delete_mode=""
-				
-				var placable=true
-				for f in Global.fences:
-					if f.position==fence_pos:
-						placable=false
-				if !get_mouse_raycast().collider.is_in_group("floor"):
+		for x in range(grid_pos.x-grid_size,grid_pos.x+1):
+			for z in range(grid_pos.z-grid_size,grid_pos.z+1):
+				if build_grid.get_cell_item(Vector3i(x,-1,z)) == build_grid.INVALID_CELL_ITEM:
+					mat.albedo_color=Color.from_hsv(0.467, 0.0, 0.209, 0.502)
+					buildable=false
+		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+			var placable=true
+			Global.delete_mode=""
+			if !get_mouse_raycast().collider.is_in_group("floor"):
+				placable=false
+			if Global.score <=price-1:
+				placable=false
+				score_label.add_theme_color_override("font_color", Color.RED)
+				await get_tree().create_timer(0.2).timeout
+				score_label.add_theme_color_override("font_color", Color.WHITE)
+			for b in build_list:
+				if b.position==build_pos:
 					placable=false
-				if Global.score <=0:
-					placable=false
-					score_label.add_theme_color_override("font_color", Color.RED)
-					await get_tree().create_timer(0.2).timeout
-					score_label.add_theme_color_override("font_color", Color.WHITE)
-					
-				#var grid_pos=Vector3i(int(fence_pos.x),-1,int(fence_pos.z))
-				#for x in range(grid_pos.x-1,grid_pos.x+1):
-					#for z in range(grid_pos.z-1,grid_pos.z+1):
+			if placable:
+				for x in range(grid_pos.x-grid_size,grid_pos.x+1):
+					for z in range(grid_pos.z-grid_size,grid_pos.z+1):
+						build_grid.set_cell_item(Vector3i(x,-1,z),GridMap.INVALID_CELL_ITEM)
+				var bu
+				match Global.build_mode:
+					0:
+						bu=fence.instantiate()
+						Global.fences.append(bu)
+						Global.fence_built.emit(build_pos)
+					1:
+						bu=catapult.instantiate()
+						Global.catapults.append(bu)
+					2:
+						bu=tower.instantiate()
+						Global.towers.append(bu)
+					3:
+						bu=player_spawner.instantiate()
+						Global.spawners.append(bu)
+				
+				bu.position=build_pos
+				add_child(bu)
+				
+				Global.score-=price
+		elif Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+			mat.albedo_color=Color.from_hsv(0.0, 0.83, 0.86, 0.502)
+			match Global.build_mode:
+				0:
+					Global.delete_mode="fence"
+				1:
+					Global.delete_mode="catapult"
+				2:
+					Global.delete_mode="tower"
+				3:
+					Global.delete_mode="spawner"
+		if !Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and buildable:
+			mat.albedo_color=Color.from_hsv(0.57, 0.832, 0.857, 0.5)
+			Global.delete_mode=""
+	else:
+		build_position_mesh.hide()
+		
+			
+				
+				
+			
+				#
+		#elif Global.build_mode==1:
+			#
+			##build_position_mesh.position=Vector3(floorf((get_mouse_raycast().position.x+0.5)),-0.4,floorf((get_mouse_raycast().position.z+0.5)))
+			##build_position_mesh.position=Vector3(6*floorf((get_mouse_raycast().position.x+3)/6),-0.4,6*floorf((get_mouse_raycast().position.z+3)/6))
+			#
+			#
+			##var catapult_pos=Vector3(6*floorf((pos.x+3)/6),0.5,6*floorf((pos.z+3)/6))
+			#
+			#
+			#
+			#if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+				#
+				#
+				#var placable=true
+				#for c in Global.catapults:
+					#if c.position==catapult_pos:
+						#placable=false
+				#if !get_mouse_raycast().collider.is_in_group("floor"):
+					#placable=false
+				#if Global.score <=9:
+					#placable=false
+					#score_label.add_theme_color_override("font_color", Color.RED)
+					#await get_tree().create_timer(0.2).timeout
+					#score_label.add_theme_color_override("font_color", Color.WHITE)
+					#
+				#for x in range(grid_pos.x-5,grid_pos.x+1):
+					#for z in range(grid_pos.z-5,grid_pos.z+1):
 						#if build_grid.get_cell_item(Vector3i(x,-1,z)) == build_grid.INVALID_CELL_ITEM:
 							#placable=false
-				if build_grid.get_cell_item(grid_pos) == build_grid.INVALID_CELL_ITEM:
-					placable=false
-				if check_players_in_area():
-					placable=false
-				if placable:
-					#test_build_positions[int(floorf((pos.x+0.5)))+140][int(floorf((pos.z+0.5)))+90].hide()
-					
-					
-					
-					#for x in range(grid_pos.x-1,grid_pos.x+1):
-						#for z in range(grid_pos.z-1,grid_pos.z+1):
-					build_grid.set_cell_item(grid_pos,GridMap.INVALID_CELL_ITEM)
-					#build_grid.set_cell_item(grid_pos,GridMap.INVALID_CELL_ITEM)
-					
-					var fe=fence.instantiate()
-					add_child(fe)
-					Global.fences.append(fe)
-					fe.position=fence_pos
-					Global.fence_built.emit(fence_pos)
-					Global.score-=1
-			elif Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
-				mat.albedo_color=Color.from_hsv(0.0, 0.83, 0.86, 0.502)
-				Global.delete_mode="fence"
-			if !Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and buildable:
-				mat.albedo_color=Color.from_hsv(0.57, 0.832, 0.857, 0.5)
-				Global.delete_mode=""
-		elif Global.build_mode==1:
-			build_position_mesh.scale.x=3
-			build_position_mesh.scale.z=3
-			build_position_mesh.position=Vector3(floorf((get_mouse_raycast().position.x+0.5)),-0.4,floorf((get_mouse_raycast().position.z+0.5)))
-			#build_position_mesh.position=Vector3(6*floorf((get_mouse_raycast().position.x+3)/6),-0.4,6*floorf((get_mouse_raycast().position.z+3)/6))
-			var pos=get_mouse_raycast().position
-			var catapult_pos=Vector3(floorf((get_mouse_raycast().position.x+0.5)),0.5,floorf((get_mouse_raycast().position.z+0.5)))
-			#var catapult_pos=Vector3(6*floorf((pos.x+3)/6),0.5,6*floorf((pos.z+3)/6))
-			var grid_pos=Vector3i(int(catapult_pos.x+2),-1,int(catapult_pos.z+2))
-			for x in range(grid_pos.x-5,grid_pos.x+1):
-				for z in range(grid_pos.z-5,grid_pos.z+1):
-					if build_grid.get_cell_item(Vector3i(x,-1,z)) == build_grid.INVALID_CELL_ITEM:
-						mat.albedo_color=Color.from_hsv(0.467, 0.0, 0.209, 0.502)
-						buildable=false
-			if check_players_in_area():
-				mat.albedo_color=Color.from_hsv(0.467, 0.0, 0.209, 0.502)
-				buildable=false
-			if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-				
-				
-				var placable=true
-				for c in Global.catapults:
-					if c.position==catapult_pos:
-						placable=false
-				if !get_mouse_raycast().collider.is_in_group("floor"):
-					placable=false
-				if Global.score <=9:
-					placable=false
-					score_label.add_theme_color_override("font_color", Color.RED)
-					await get_tree().create_timer(0.2).timeout
-					score_label.add_theme_color_override("font_color", Color.WHITE)
-					
-				for x in range(grid_pos.x-5,grid_pos.x+1):
-					for z in range(grid_pos.z-5,grid_pos.z+1):
-						if build_grid.get_cell_item(Vector3i(x,-1,z)) == build_grid.INVALID_CELL_ITEM:
-							placable=false
-				if check_players_in_area():
-					placable=false
-					
-				if placable:
-					
-					#var grid_pos=Vector3i(int(catapult_pos.x+2),-1,int(catapult_pos.z+2))
-					for x in range(grid_pos.x-5,grid_pos.x+1):
-						for z in range(grid_pos.z-5,grid_pos.z+1):
-							build_grid.set_cell_item(Vector3i(x,-1,z),GridMap.INVALID_CELL_ITEM)
-					
+				#if check_players_in_area():
+					#placable=false
+					#
+				#if placable:
+					#
+					##var grid_pos=Vector3i(int(catapult_pos.x+2),-1,int(catapult_pos.z+2))
+					#for x in range(grid_pos.x-5,grid_pos.x+1):
+						#for z in range(grid_pos.z-5,grid_pos.z+1):
+							#build_grid.set_cell_item(Vector3i(x,-1,z),GridMap.INVALID_CELL_ITEM)
+					#
+	#
+					#var ca=catapult.instantiate()
+					#ca.position=catapult_pos
+					#add_child(ca)
+					#Global.catapults.append(ca)
+					#
+					##Global.fence_built.emit(fence_pos)
+					#Global.score-=10
+			#elif Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+				#mat.albedo_color=Color.from_hsv(0.0, 0.83, 0.86, 0.502)
+				#Global.delete_mode="catapult"
+			#if !Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and buildable:
+				#mat.albedo_color=Color.from_hsv(0.57, 0.832, 0.857, 0.5)
+				#Global.delete_mode=""
+		#elif Global.build_mode==2:
+			#
+			#
+			#
+			#if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+				#
+				#Global.delete_mode=""
+				#
+				#var placable=true
+				#for t in Global.towers:
+					#if t.position==tower_pos:
+						#placable=false
+				#if !get_mouse_raycast().collider.is_in_group("floor"):
+					#placable=false
+				#if Global.score <=4:
+					#placable=false
+					#score_label.add_theme_color_override("font_color", Color.RED)
+					#await get_tree().create_timer(0.2).timeout
+					#score_label.add_theme_color_override("font_color", Color.WHITE)
+				#for x in range(grid_pos.x-7,grid_pos.x+1):
+					#for z in range(grid_pos.z-7,grid_pos.z+1):
+						#if build_grid.get_cell_item(Vector3i(x,-1,z)) == build_grid.INVALID_CELL_ITEM:
+							#placable=false
+				#if check_players_in_area():
+					#placable=false
+				#if placable:
+					#
+					##var grid_pos=Vector3i(int(tower_pos.x+3),-1,int(tower_pos.z+3))
+					#for x in range(grid_pos.x-7,grid_pos.x+1):
+						#for z in range(grid_pos.z-7,grid_pos.z+1):
+							#build_grid.set_cell_item(Vector3i(x,-1,z),GridMap.INVALID_CELL_ITEM)
+					#
+					#var to=tower.instantiate()
+					#add_child(to)
+					#Global.towers.append(to)
+					#to.position=tower_pos
+					#Global.fence_built.emit(tower_pos)
+					#Global.score-=5
+			#elif Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+				#mat.albedo_color=Color.from_hsv(0.0, 0.83, 0.86, 0.502)
+				#Global.delete_mode="tower"
+			#if !Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and buildable:
+				#mat.albedo_color=Color.from_hsv(0.57, 0.832, 0.857, 0.5)
+				#Global.delete_mode=""
+		#elif Global.build_mode==3:
+		#
+			#if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+				#
+				#Global.delete_mode=""
+				#
+				#var placable=true
+				#for t in Global.towers:
+					#if t.position==spawner_pos:
+						#placable=false
+				#if !get_mouse_raycast().collider.is_in_group("floor"):
+					#placable=false
+				#if Global.score <=15:
+					#placable=false
+					#score_label.add_theme_color_override("font_color", Color.RED)
+					#await get_tree().create_timer(0.2).timeout
+					#score_label.add_theme_color_override("font_color", Color.WHITE)
+				#for x in range(grid_pos.x-11,grid_pos.x+1):
+					#for z in range(grid_pos.z-11,grid_pos.z+1):
+						#if build_grid.get_cell_item(Vector3i(x,-1,z)) == build_grid.INVALID_CELL_ITEM:
+							#placable=false
+				#if check_players_in_area():
+					#placable=false
+				#if placable:
+					#
+					##var grid_pos=Vector3i(int(tower_pos.x+3),-1,int(tower_pos.z+3))
+					#for x in range(grid_pos.x-11,grid_pos.x+1):
+						#for z in range(grid_pos.z-11,grid_pos.z+1):
+							#build_grid.set_cell_item(Vector3i(x,-1,z),GridMap.INVALID_CELL_ITEM)
+					#
+					#var spa=player_spawner.instantiate()
+					#add_child(spa)
+					#Global.spawners.append(spa)
+					#spa.position=spawner_pos
+					#
+					#Global.score-=15
+			#elif Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+				#mat.albedo_color=Color.from_hsv(0.0, 0.83, 0.86, 0.502)
+				#Global.delete_mode="spawner"
+			#if !Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and buildable:
+				#mat.albedo_color=Color.from_hsv(0.57, 0.832, 0.857, 0.5)
+				#Global.delete_mode=""
 	
-					var ca=catapult.instantiate()
-					ca.position=catapult_pos
-					add_child(ca)
-					Global.catapults.append(ca)
-					
-					#Global.fence_built.emit(fence_pos)
-					Global.score-=10
-			elif Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
-				mat.albedo_color=Color.from_hsv(0.0, 0.83, 0.86, 0.502)
-				Global.delete_mode="catapult"
-			if !Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and buildable:
-				mat.albedo_color=Color.from_hsv(0.57, 0.832, 0.857, 0.5)
-				Global.delete_mode=""
-		elif Global.build_mode==2:
-			build_position_mesh.scale.x=4
-			build_position_mesh.scale.z=4
-			#build_position_mesh.position=Vector3(8*floorf((get_mouse_raycast().position.x+4)/8),-0.4,8*floorf((get_mouse_raycast().position.z+4)/8))
-			build_position_mesh.position=Vector3(floorf((get_mouse_raycast().position.x+0.5)),-0.4,floorf((get_mouse_raycast().position.z+0.5)))
-			var pos=get_mouse_raycast().position
-			var tower_pos=Vector3(floorf((get_mouse_raycast().position.x+0.5)),2.5,floorf((get_mouse_raycast().position.z+0.5)))
-			#var tower_pos=Vector3(8*floorf((pos.x+4)/8),2.5,8*floorf((pos.z+4)/8))
-			var grid_pos=Vector3i(int(tower_pos.x+3),-1,int(tower_pos.z+3))
-			for x in range(grid_pos.x-7,grid_pos.x+1):
-				for z in range(grid_pos.z-7,grid_pos.z+1):
-					if build_grid.get_cell_item(Vector3i(x,-1,z)) == build_grid.INVALID_CELL_ITEM:
-						mat.albedo_color=Color.from_hsv(0.467, 0.0, 0.209, 0.502)
-						buildable=false
-			if check_players_in_area():
-				mat.albedo_color=Color.from_hsv(0.467, 0.0, 0.209, 0.502)
-				buildable=false
-			if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-				
-				Global.delete_mode=""
-				
-				var placable=true
-				for t in Global.towers:
-					if t.position==tower_pos:
-						placable=false
-				if !get_mouse_raycast().collider.is_in_group("floor"):
-					placable=false
-				if Global.score <=4:
-					placable=false
-					score_label.add_theme_color_override("font_color", Color.RED)
-					await get_tree().create_timer(0.2).timeout
-					score_label.add_theme_color_override("font_color", Color.WHITE)
-				for x in range(grid_pos.x-7,grid_pos.x+1):
-					for z in range(grid_pos.z-7,grid_pos.z+1):
-						if build_grid.get_cell_item(Vector3i(x,-1,z)) == build_grid.INVALID_CELL_ITEM:
-							placable=false
-				if check_players_in_area():
-					placable=false
-				if placable:
-					
-					#var grid_pos=Vector3i(int(tower_pos.x+3),-1,int(tower_pos.z+3))
-					for x in range(grid_pos.x-7,grid_pos.x+1):
-						for z in range(grid_pos.z-7,grid_pos.z+1):
-							build_grid.set_cell_item(Vector3i(x,-1,z),GridMap.INVALID_CELL_ITEM)
-					
-					var to=tower.instantiate()
-					add_child(to)
-					Global.towers.append(to)
-					to.position=tower_pos
-					Global.fence_built.emit(tower_pos)
-					Global.score-=5
-			elif Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
-				mat.albedo_color=Color.from_hsv(0.0, 0.83, 0.86, 0.502)
-				Global.delete_mode="tower"
-			if !Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and buildable:
-				mat.albedo_color=Color.from_hsv(0.57, 0.832, 0.857, 0.5)
-				Global.delete_mode=""
-		elif Global.build_mode==3:
-			build_position_mesh.scale.x=6
-			build_position_mesh.scale.z=6
-			#build_position_mesh.position=Vector3(8*floorf((get_mouse_raycast().position.x+4)/8),-0.4,8*floorf((get_mouse_raycast().position.z+4)/8))
-			build_position_mesh.position=Vector3(floorf((get_mouse_raycast().position.x+0.5)),-0.4,floorf((get_mouse_raycast().position.z+0.5)))
-			var pos=get_mouse_raycast().position
-			var spawner_pos=Vector3(floorf((get_mouse_raycast().position.x+0.5)),2.5,floorf((get_mouse_raycast().position.z+0.5)))
-			#var tower_pos=Vector3(8*floorf((pos.x+4)/8),2.5,8*floorf((pos.z+4)/8))
-			var grid_pos=Vector3i(int(spawner_pos.x+5),-1,int(spawner_pos.z+5))
-			for x in range(grid_pos.x-11,grid_pos.x+1):
-				for z in range(grid_pos.z-11,grid_pos.z+1):
-					if build_grid.get_cell_item(Vector3i(x,-1,z)) == build_grid.INVALID_CELL_ITEM:
-						mat.albedo_color=Color.from_hsv(0.467, 0.0, 0.209, 0.502)
-						buildable=false
-			if check_players_in_area():
-				mat.albedo_color=Color.from_hsv(0.467, 0.0, 0.209, 0.502)
-				buildable=false
-			if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-				
-				Global.delete_mode=""
-				
-				var placable=true
-				for t in Global.towers:
-					if t.position==spawner_pos:
-						placable=false
-				if !get_mouse_raycast().collider.is_in_group("floor"):
-					placable=false
-				if Global.score <=15:
-					placable=false
-					score_label.add_theme_color_override("font_color", Color.RED)
-					await get_tree().create_timer(0.2).timeout
-					score_label.add_theme_color_override("font_color", Color.WHITE)
-				for x in range(grid_pos.x-11,grid_pos.x+1):
-					for z in range(grid_pos.z-11,grid_pos.z+1):
-						if build_grid.get_cell_item(Vector3i(x,-1,z)) == build_grid.INVALID_CELL_ITEM:
-							placable=false
-				if check_players_in_area():
-					placable=false
-				if placable:
-					
-					#var grid_pos=Vector3i(int(tower_pos.x+3),-1,int(tower_pos.z+3))
-					for x in range(grid_pos.x-11,grid_pos.x+1):
-						for z in range(grid_pos.z-11,grid_pos.z+1):
-							build_grid.set_cell_item(Vector3i(x,-1,z),GridMap.INVALID_CELL_ITEM)
-					
-					var spa=player_spawner.instantiate()
-					add_child(spa)
-					Global.spawners.append(spa)
-					spa.position=spawner_pos
-					
-					Global.score-=15
-			elif Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
-				mat.albedo_color=Color.from_hsv(0.0, 0.83, 0.86, 0.502)
-				Global.delete_mode="spawner"
-			if !Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and buildable:
-				mat.albedo_color=Color.from_hsv(0.57, 0.832, 0.857, 0.5)
-				Global.delete_mode=""
-	else:
-		#mat.albedo_color=Color.from_hsv(0.467, 0.0, 0.209, 0.502)
-		build_position_mesh.hide()
 		
 #Build checklist:
 # button
@@ -1383,3 +1389,8 @@ func check_players_in_area():
 
 func _on_spawner_button_pressed() -> void:
 	Global.build_mode=3
+
+
+func _on_developer_pressed() -> void:
+	Global.developer_mode=true
+	start_game()

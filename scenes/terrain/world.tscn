@@ -1016,7 +1016,6 @@ text = "0
 "
 
 [node name="menu" type="Control" parent="CanvasLayer" unique_id=1508576279]
-visible = false
 layout_mode = 3
 anchors_preset = 8
 anchor_left = 0.5
@@ -1041,7 +1040,7 @@ anchor_bottom = 0.5
 offset_left = -150.0
 offset_top = -133.5
 offset_right = 150.0
-offset_bottom = 133.5
+offset_bottom = 184.5
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -1091,6 +1090,13 @@ layout_mode = 2
 [node name="quit" type="Button" parent="CanvasLayer/menu/Panel/VBoxContainer/MarginContainer3" unique_id=148196966]
 layout_mode = 2
 text = "Quit game"
+
+[node name="MarginContainer6" type="MarginContainer" parent="CanvasLayer/menu/Panel/VBoxContainer" unique_id=1413845270]
+layout_mode = 2
+
+[node name="developer" type="Button" parent="CanvasLayer/menu/Panel/VBoxContainer/MarginContainer6" unique_id=1757372380]
+layout_mode = 2
+text = "Developer Mode"
 
 [node name="close_menu" type="Button" parent="CanvasLayer/menu/Panel" unique_id=1588160523]
 visible = false
@@ -1622,6 +1628,7 @@ mesh = SubResource("BoxMesh_hhcb3")
 [connection signal="pressed" from="CanvasLayer/menu/Panel/VBoxContainer/MarginContainer4/tutorial" to="." method="_on_tutorial_pressed"]
 [connection signal="pressed" from="CanvasLayer/menu/Panel/VBoxContainer/MarginContainer5/inputs" to="." method="_on_inputs_pressed"]
 [connection signal="pressed" from="CanvasLayer/menu/Panel/VBoxContainer/MarginContainer3/quit" to="." method="_on_quit_pressed"]
+[connection signal="pressed" from="CanvasLayer/menu/Panel/VBoxContainer/MarginContainer6/developer" to="." method="_on_developer_pressed"]
 [connection signal="pressed" from="CanvasLayer/menu/Panel/close_menu" to="." method="_on_close_menu_pressed"]
 [connection signal="pressed" from="CanvasLayer/build_bar/Panel/HBoxContainer/fence_button" to="." method="_on_fence_button_pressed"]
 [connection signal="pressed" from="CanvasLayer/build_bar/Panel/HBoxContainer/catapult_button" to="." method="_on_catapult_button_pressed"]

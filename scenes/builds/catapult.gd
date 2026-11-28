@@ -108,8 +108,10 @@ func _process(delta: float) -> void:
 		marker_mesh.show()
 	else:
 		marker_mesh.hide()
-	if controlled:
-		if Input.is_action_pressed("catapult"):#is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and controlled :
+	#if Global.current_tool==1 and loading:
+		#fire()
+	if controlled and Global.current_tool==0:
+		if Input.is_action_pressed("catapult") :#is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and controlled :
 			if !loading:
 				loading=true
 				load_value=0
@@ -189,7 +191,7 @@ func _process(delta: float) -> void:
 					animations.pause()
 					animations.seek(1-load_value/20)
 		if Input.is_action_just_released("catapult"):
-			#loading=false
+			loading=false
 			fire()
 	#print(delete_area)
 	if Global.object_under_mouse==delete_area and Global.delete_mode=="catapult":

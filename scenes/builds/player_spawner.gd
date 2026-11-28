@@ -16,7 +16,7 @@ func _ready() -> void:
 	damage_area.kill.connect(on_kill)
 func _on_input_event(camera: Node, event: InputEvent, event_position: Vector3, normal: Vector3, shape_idx: int) -> void:
 	
-	if event is InputEventMouseButton and event.button_index==1 and event.is_released() and Global.current_tool==0:
+	if event is InputEventMouseButton and event.button_index==1 and event.is_released() and Global.current_tool==0 and !Global.loose:
 		
 		if Spawners.number>0:
 			for i in range(0,Spawners.number):
@@ -34,8 +34,7 @@ func _process(delta: float) -> void:
 	var me=number_mesh.mesh
 	me.text=str(Spawners.number)
 	if Global.object_under_mouse==delete_area and Global.delete_mode=="spawner":
-		if damage_area.health==start_health:
-			Global.score+=1
+		Global.score+=int((damage_area.health/start_health)*15)
 		on_kill()
 	if Global.object_under_mouse ==delete_area and Global.current_tool==1 and Global.build_mode==3:
 		hover_mesh.show()
@@ -47,7 +46,7 @@ func start():
 	#number=20
 
 func _on_mouse_entered() -> void:
-	if Global.current_tool==0:
+	if Global.current_tool==0 and !Global.loose:
 		mat.albedo_color=Color.from_hsv(0.61, 0.753, 1.0, 0.5)
 	pass # Replace with function body.
 

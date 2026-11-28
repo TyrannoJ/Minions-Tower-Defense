@@ -65,7 +65,7 @@ func get_damage(val):
 	anti_health_bar.position.x=sca
 
 func _process(delta: float) -> void:
-	if Input.is_action_just_pressed("manual_restart"):
+	if Input.is_action_just_pressed("manual_restart") and Global.developer_mode==true:
 		kill()
 	if !dead:
 		if Global.explanations:

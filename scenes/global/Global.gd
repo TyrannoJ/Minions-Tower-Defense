@@ -43,9 +43,10 @@ var max_spawner_count=3
 var towers=[]
 var build_spots:=[]
 var mouse_position:=Vector3.ZERO
-
+var developer_mode=false
 signal build_destroyed(pos,type)
 var spawners=[]
+var loose=false
 func _ready() -> void:
 	
 	for x in range(0,280):
@@ -74,7 +75,7 @@ func restart():
 	enemys_to_spawn=10
 	max_player_count=10
 	max_spawner_count=3
-	
+	loose=false
 	build_spots.clear()
 	for x in range(0,280):
 		build_spots.append([])
