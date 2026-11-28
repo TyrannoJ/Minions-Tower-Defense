@@ -10,6 +10,8 @@ var filled=[]
 var spawners=[]
 signal spawner_built(pos)
 signal spawner_destroyed(pos)
+var min_wait_time=25
+var max_wait_time=35
 func _ready() -> void:
 	for x in range(-100,100,10):
 		for y in range(-60,60,10):
@@ -33,6 +35,8 @@ func add_spawner():
 	positions.append(spa.position)
 	spawners.append(spa)
 	add_child(spa)
+	if Global.developer_mode:
+		spa.development()
 	
 func start():
 	#pass
@@ -50,7 +54,7 @@ func start():
 	#spawners.append(spa)
 	#add_child(spa)
 func _on_timer_timeout() -> void:
-	timer.start(randi_range(25,35))
+	timer.start(randi_range(min_wait_time,max_wait_time))
 	if len(spawners)<Global.max_spawner_count:
 		add_spawner()
 		
@@ -85,4 +89,6 @@ func _process(delta: float) -> void:
 	for i in range(0,len(spawners)):
 		spawners[i].index_number=i
 	#print(spawners)
-	
+func development():
+	min_wait_time=1
+	max_wait_time=2

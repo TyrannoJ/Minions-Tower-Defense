@@ -104,6 +104,7 @@ var current_player:Node3D
 var klick_pos:Vector3
 var release_pos:Vector3
 var start_size=30
+var not_started=true
 var weapons=[]
 var obstacles=[]
 var important_controls=[]
@@ -120,6 +121,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			time_slider.value+=0.05
 		elif event.button_index==MOUSE_BUTTON_WHEEL_DOWN:
 			time_slider.value-=0.05
+	if Input.is_action_just_pressed("menu"):
+		close_menu.show()
+		menu.show()
+		start_button.disabled=true
 	
 		#camera_pivot.rotate_y(-event.relative.x * sensitivity)
 		#if -event.relative.x>0:
@@ -231,6 +236,7 @@ func prepare_grid():
 		#for z in range(-6,6):
 			#var pos=Vector3i(x,-1,z)
 			#build_grid.set_cell_item(pos,GridMap.INVALID_CELL_ITEM)
+	build_grid.hide()
 func add_base():
 	if base !=null:
 		base.queue_free()
@@ -300,8 +306,63 @@ func spawn_players():
 		#red_persons[i].initialize(i,"red",Vector3(randi_range(-10,-20),2,randi_range(-13,13)),unique_id)
 		unique_id+=1
 func _process(delta: float) -> void:
-	#print(target_area.position.y)
+	point_to_spawners()
+	show_information()
+	user_actions()
+	if loose==false:
+		time_survived+=delta
+	hide_navigation_indicator()
+	find_red_players()
+	if !loose:
+		show_base_health()
+	Engine.time_scale=time_slider.value
+	handle_movement()
+	handle_tools()
+	handle_time()
+
+func user_actions():
+	if Global.current_tool==0:
+		target_area.position.y=0
+		if !loose and !not_started:
+			handle_playing()
+		build_position_mesh.hide()
+		build_bar.hide()
+	elif Global.current_tool==1:
+		build_bar.show()
+		target_area.position.y=0
+		if !loose and !not_started:
+			handle_building()
+func show_information():
+	round_number_label.text="Round: "+str(Global.round_number)
+	enemys_to_spawn_label.text=str(Global.enemys_spawned)+ "/"+str(Global.enemys_to_spawn) +" enemys spawned"
+	max_players_label.text="max players: "+str(Global.max_player_count)
+	max_spawner_nr_label.text= "max enemy spawners: " +str(Global.max_spawner_count)
 	
+	if get_mouse_raycast() !={}:
+		Global.object_under_mouse=get_mouse_raycast().collider
+		Global.mouse_position=get_mouse_raycast().position
+	else:
+		Global.object_under_mouse=null
+	score_label.text=str(Global.score)
+	
+	if current_player != null:
+		
+		show_player_stats()
+	if Global.explanations:
+		explanations.show()
+	else:
+		explanations.hide()
+		
+	Global.loose=loose
+	Global.containment_size=containment_slider.value
+	Global.containment_size=containment_slider.value
+	Global.player_number=len(blue_persons)
+	Global.enemy_number=len(red_persons)
+	fps_label.text="FPS: "+str(Engine.get_frames_per_second())
+	red_label.text=str(len(red_persons))
+	blue_label.text=str(len(blue_persons))+ "/" + str(Global.max_player_count)
+		
+func point_to_spawners():
 	for ba in enemy_base_markers:
 		ba.queue_free()
 	enemy_base_markers.clear()
@@ -331,70 +392,12 @@ func _process(delta: float) -> void:
 			ba.position=camera.unproject_position(pos)
 		add_child(ba)
 		enemy_base_markers.append(ba)
-		
-	round_number_label.text="Round: "+str(Global.round_number)
-	enemys_to_spawn_label.text=str(Global.enemys_spawned)+ "/"+str(Global.enemys_to_spawn) +" enemys spawned"
-	max_players_label.text="max players: "+str(Global.max_player_count)
-	max_spawner_nr_label.text= "max enemy spawners: " +str(Global.max_spawner_count)
-	if Input.is_action_just_pressed("menu"):
-		close_menu.show()
-		menu.show()
-		start_button.disabled=true
-		
-	if get_mouse_raycast() !={}:
-		Global.object_under_mouse=get_mouse_raycast().collider
-		Global.mouse_position=get_mouse_raycast().position
-	else:
-		Global.object_under_mouse=null
 
-	if loose==false:
-		time_survived+=delta
-	score_label.text=str(Global.score)
-	#print(target_area.position.y)
-	#print(Engine.get_frames_per_second())
-	if Global.current_tool==0:
-		target_area.position.y=0
-		if !loose:
-			handle_playing()
-		build_position_mesh.hide()
-		build_bar.hide()
-	elif Global.current_tool==1:
-		build_bar.show()
-		target_area.position.y=0
-		if !loose:
-			handle_building()
-		#build_position_mesh.show()
-	hide_navigation_indicator()
-	Global.loose=loose
-	Global.containment_size=containment_slider.value
-	Global.containment_size=containment_slider.value
-	Global.player_number=len(blue_persons)
-	Global.enemy_number=len(red_persons)
-	fps_label.text="FPS: "+str(Engine.get_frames_per_second())
-	find_red_players()#
-	if !loose:
-		show_base_health()
-	Engine.time_scale=time_slider.value
-	red_label.text=str(len(red_persons))
-	blue_label.text=str(len(blue_persons))+ "/" + str(Global.max_player_count)
-	if current_player != null:
-		
-		show_player_stats()
-	if Global.explanations:
-		explanations.show()
-	else:
-		explanations.hide()
-	handle_movement()
-	handle_tools()
-	#set_map_size()
-	handle_time()
-	
-	
 func handle_time():
-	if Input.is_action_pressed("time_up"):
-		time_slider.value+=0.01
-	if Input.is_action_pressed("time_down"):
-		time_slider.value-=0.01
+	#if Input.is_action_pressed("time_up"):
+		#time_slider.value+=0.01
+	#if Input.is_action_pressed("time_down"):
+		#time_slider.value-=0.01
 	if Input.is_mouse_button_pressed(MOUSE_BUTTON_WHEEL_UP):
 		time_slider.value+=0.01
 	elif Input.is_mouse_button_pressed(MOUSE_BUTTON_WHEEL_DOWN):
@@ -402,28 +405,21 @@ func handle_time():
 	Engine.time_scale=time_slider.value
 	
 func handle_tools():
-	if Input.is_action_just_pressed("select all"):
-		for re in red_persons:
-			if re !=null:
-				re.clicked=true
-		for blu in blue_persons:
-			if blu !=null:
-				blu.clicked=true
-	if Input.is_action_just_pressed("select red"):
-		for re in red_persons:
-			re.clicked=true
-	if Input.is_action_just_pressed("select blue"):
-		for blu in blue_persons:
-			blu.clicked=true
-	
-	#if Input.is_action_just_pressed("tool1"):
-		#Global.current_tool=0
-	#if Input.is_action_just_pressed("tool2"):
-		#Global.current_tool=1
-		#Global.build_mode=0
-	#if Input.is_action_just_pressed("tool3"):
-		#Global.current_tool=2
-	if !loose:
+	#if Input.is_action_just_pressed("select all"):
+		#for re in red_persons:
+			#if re !=null:
+				#re.clicked=true
+		#for blu in blue_persons:
+			#if blu !=null:
+				#blu.clicked=true
+	#if Input.is_action_just_pressed("select red"):
+		#for re in red_persons:
+			#re.clicked=true
+	#if Input.is_action_just_pressed("select blue"):
+		#for blu in blue_persons:
+			#blu.clicked=true
+	#
+	if !loose and !not_started:
 		if Input.is_action_just_pressed("change_mode"):
 			
 			if Global.current_tool==0:
@@ -446,13 +442,9 @@ func handle_tools():
 				Global.build_mode=2
 			if Input.is_action_just_pressed("mode4"):
 				Global.build_mode=3
-
-			
-		
-		
 		tool_label.text=str(tools[Global.current_tool])
 func handle_movement():
-	if !loose:
+	if !loose and !not_started:
 		if Input.is_action_pressed("speed_up"):
 			speed_factor=3
 		else:
@@ -819,7 +811,7 @@ func generate_new_numbers_red():
 	
 	
 func add_player(pos):
-	if len(all_players())<70:
+	if len(all_players())<Global.OVERALL_PLAYERS:
 		print(pos)
 		var blu=person.instantiate()
 		
@@ -832,7 +824,7 @@ func add_player(pos):
 		blue_persons[len(blue_persons)-1].killed.connect(delete_player)
 		
 func add_enemy(pos):
-	if len(all_players())<70:
+	if len(all_players())<Global.OVERALL_PLAYERS:
 		var blu=person.instantiate()
 		Global.enemys_spawned+=1
 		red_persons.append(blu)
@@ -861,8 +853,8 @@ func base_killed():
 	loose=true
 	show_loose_screen()
 func show_loose_screen():
-	var minutes=floorf(time_survived/60)
-	var seconds=int(time_survived)%60
+	#var minutes=floorf(time_survived/60)
+	#var seconds=int(time_survived)%60
 	#final_score_label.text="Time Survived: "+str(minutes)+"m" + str(seconds)+"s"
 	final_score_label.text="Wave: "+str(Global.round_number)
 	loose_screen.show()
@@ -977,6 +969,7 @@ func start_game():
 	enemy_spawns.start()
 	round_infos.show()
 	menu.hide()
+	not_started=false
 func _on_help_pressed() -> void:
 	show_explanations.button_pressed=true
 	Global.explanations=true
@@ -1088,7 +1081,7 @@ func handle_building():
 				if build_grid.get_cell_item(Vector3i(x,-1,z)) == build_grid.INVALID_CELL_ITEM:
 					mat.albedo_color=Color.from_hsv(0.467, 0.0, 0.209, 0.502)
 					buildable=false
-		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and buildable:
 			var placable=true
 			Global.delete_mode=""
 			if !get_mouse_raycast().collider.is_in_group("floor"):
@@ -1393,4 +1386,12 @@ func _on_spawner_button_pressed() -> void:
 
 func _on_developer_pressed() -> void:
 	Global.developer_mode=true
+	Global.score=10000
+	
+	Global.MAX_PLAYERS=50
+	Global.MAX_ENEMYS=50
+	Global.OVERALL_PLAYERS=400
+	enemy_spawns.development()
+	
 	start_game()
+	

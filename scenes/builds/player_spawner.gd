@@ -4,7 +4,8 @@ extends Area3D
 
 @onready var number_mesh=$number
 @onready var button_mesh=$mesh
-@onready var mat=$mesh.get_active_material(0)
+
+@onready var mat=$mesh.get_active_material(0).duplicate()
 @onready var explain=$explain
 @onready var damage_area=$damage_area
 @onready var hover_mesh=$hover_mesh
@@ -14,6 +15,7 @@ var start_health=1000
 func _ready() -> void:
 	damage_area.initialize(start_health)
 	damage_area.kill.connect(on_kill)
+	
 func _on_input_event(camera: Node, event: InputEvent, event_position: Vector3, normal: Vector3, shape_idx: int) -> void:
 	
 	if event is InputEventMouseButton and event.button_index==1 and event.is_released() and Global.current_tool==0 and !Global.loose:
@@ -40,6 +42,7 @@ func _process(delta: float) -> void:
 		hover_mesh.show()
 	else:
 		hover_mesh.hide()
+	
 
 func start():
 	timer.start()
@@ -48,12 +51,14 @@ func start():
 func _on_mouse_entered() -> void:
 	if Global.current_tool==0 and !Global.loose:
 		mat.albedo_color=Color.from_hsv(0.61, 0.753, 1.0, 0.5)
-	pass # Replace with function body.
+		button_mesh.set_surface_override_material(0,mat)
+	
 
 
 func _on_mouse_exited() -> void:
-	mat.albedo_color=Color.from_hsv(1,0,1,0.5)
-	pass # Replace with function body.
+	mat.albedo_color=Color.from_hsv(0.0, 0.0, 1.0, 0.247)
+	button_mesh.set_surface_override_material(0,mat)
+	
 
 	
 func on_kill():

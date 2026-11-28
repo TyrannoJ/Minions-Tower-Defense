@@ -98,19 +98,10 @@ func initialize(num,col,pos,un):
 		anti_health_bar.set_surface_override_material(0,anti_health_bar_mat)
 		
 func _physics_process(delta: float) -> void:
-	
-	#print(position.y)
-	if color=="blue":
-		pass
-		#print(str(number)+" "+str(not_rotating)+" "+str(vision.is_colliding())+" "+str(dragged)+" "+str(to_base))
-	#print(rot_timer.paused)
-	#print(new_pathfinding)
+	pass
 	current_damage=DPS*delta
 	name_tag.rotation.y=-rotation.y
 	name_tag.rotation.x=-PI/2
-	#if new_pathfinding:
-		#if Input.is_action_just_pressed("trigger_navigation"):
-			#longer_new_navigation()
 	if color=="red":
 		tower_attack()
 	
@@ -129,18 +120,7 @@ func _physics_process(delta: float) -> void:
 		rotating=false
 	else:
 		rotating=true
-	
-	
-	
-		
 	handle_collisions()
-	
-	if color=="blue":
-		#print(rad_to_deg(rotation.y))
-		#print(dragged)
-		pass
-		
-	
 	rot_y_before=rotation.y
 	var in_area=false
 	var areas=check_area.get_overlapping_areas()
@@ -151,22 +131,10 @@ func _physics_process(delta: float) -> void:
 			vision.set_collision_mask_value(6,false)
 		if clicked:
 			vision.set_collision_mask_value(9,false)
-	if Input.is_action_just_pressed("stand") and clicked:
-		stop=!stop
-		not_rotating=true
-		
 	velocity=Vector3.ZERO	
 	movement_velocity=Vector3.ZERO
 	if !is_on_floor():
 		physics_velocity.y+=delta*get_gravity().y
-		#if physics_velocity.z>0:
-			#physics_velocity.z-=delta*10
-		#if physics_velocity.z<0:
-			#physics_velocity.z+=delta*10
-		#if physics_velocity.x>0:
-			#physics_velocity.x-=delta*10
-		#if physics_velocity.x<0:
-			#physics_velocity.x+=delta*10
 	else:
 		movement_velocity+=-global_transform.basis.z*Speed
 		if !thrown:
@@ -174,7 +142,6 @@ func _physics_process(delta: float) -> void:
 		else:
 			physics_velocity+=throw_val
 			thrown=false
-	
 	rotation.x=0
 	rotation.z=0
 	#if is_on_floor():
@@ -186,7 +153,7 @@ func _physics_process(delta: float) -> void:
 		stuck=false
 	last_position=position
 		
-			
+
 		
 func move():
 	speed()

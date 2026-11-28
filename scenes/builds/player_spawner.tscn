@@ -6,11 +6,12 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_74qmu"]
 size = Vector3(5, 1, 5)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_27dp6"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vx4mw"]
 transparency = 1
-albedo_color = Color(1, 1, 1, 0.23921569)
+albedo_color = Color(1, 1, 1, 0.28235295)
 
 [sub_resource type="BoxMesh" id="BoxMesh_6jqeu"]
+material = SubResource("StandardMaterial3D_vx4mw")
 size = Vector3(5, 1, 5)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_t4qo1"]
@@ -60,7 +61,6 @@ shape = SubResource("BoxShape3D_74qmu")
 
 [node name="mesh" type="MeshInstance3D" parent="." unique_id=2133839587]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0580807, 0)
-material_override = SubResource("StandardMaterial3D_27dp6")
 mesh = SubResource("BoxMesh_6jqeu")
 
 [node name="number" type="MeshInstance3D" parent="." unique_id=1960935913]

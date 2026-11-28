@@ -110,18 +110,17 @@ Your job is to defend your castle from the red minions by controlling your minio
 
 - (enemys flee from tower)
 - make players not get stuck on each other 
-- change player spawner position (as a build)
+
 - terrain
 - how much off a build can you have 
-- clean up process
+- clean up process in person
 
 - check player y on spawn
 - reeneforcemnts button
 - spawner minion
-- mae damage_area independent scene
-- clean up handle_building
 - fix stuff at restart (buildings, enemy spawners)
 - cool animation for players spawn
+- make rounds more deliberate 
 
 
 ## Done!!!!!
@@ -157,3 +156,4 @@ Your job is to defend your castle from the red minions by controlling your minio
 - maybe change deletion
 
 - developer mode
+- change player spawner position (as a build)

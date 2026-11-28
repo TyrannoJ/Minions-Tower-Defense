@@ -22,8 +22,9 @@ var containment_size:int=5
 var containment=true
 var player_number=2
 var enemy_number=0
-const MAX_PLAYERS=30
-const MAX_ENEMYS=40
+var MAX_PLAYERS=30
+var MAX_ENEMYS=40
+var OVERALL_PLAYERS=70
 var score=100
 var show_containment=true
 var explanations=false
@@ -47,6 +48,7 @@ var developer_mode=false
 signal build_destroyed(pos,type)
 var spawners=[]
 var loose=false
+
 func _ready() -> void:
 	
 	for x in range(0,280):
