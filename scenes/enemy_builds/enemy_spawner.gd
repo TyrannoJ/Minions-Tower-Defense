@@ -11,8 +11,7 @@ var pos_number
 var index_number
 var health=2000
 var start_health=2000
-var min_wait_time=20
-var max_wait_time=25
+
 func _ready() -> void:
 	damage_area.kill.connect(kill)
 	damage_area.initialize(start_health)
@@ -21,7 +20,7 @@ func initialize(pos,num):
 	index_number=num
 	
 func _on_spawn_timer_timeout() -> void:
-	spawn_timer.start(randf_range(min_wait_time,max_wait_time))
+	spawn_timer.start(randf_range(Global.spawn_time[0],Global.spawn_time[1]))
 	spawn_enemys()
 	#spawn_weapon()
 func spawn_enemys():
@@ -61,6 +60,3 @@ func _on_visible_on_screen_notifier_3d_screen_entered() -> void:
 func _on_visible_on_screen_notifier_3d_screen_exited() -> void:
 	Global.visible_spawners[index_number]=false
 	
-func development():
-	min_wait_time=1
-	max_wait_time=2

@@ -119,6 +119,8 @@ Your job is to defend your castle from the red minions by controlling your minio
 - make rounds more deliberate 
 - maybe performance mode with less animations 
 - look at collission map in catapult again
+- fix pathfinding after restart
+- navigation at the edges
 
 
 ## Done!!!!!

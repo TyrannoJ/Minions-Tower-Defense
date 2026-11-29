@@ -1,53 +1,89 @@
 extends Node
+
+#Pathfinding
 var target_pos=Vector3(0,0,0)
 signal update_target(selected_color,selected_number)
+var navigation_block_list=[]
+
+#Player Inspect
 signal clicked(color,number)
-var attack_on_base=false
-#var target_positions_blue=[]
-#var blue_position
-var current_tool=0
-var show_health:bool
 var focused:Node3D
+var show_health:bool
+var show_name_tag=false
+
+#Check if base is attcked
+var attack_on_base=false
+
+#Build or play mode
+var current_tool=0
+
+#Follow Mouse
 var drag_pos:Vector3
 var dragging=false
+
+# So red players can find it
 var base:Vector3
+
+#Adding Persons
 signal add_player(pos)
 signal add_enemy(pos)
+
+# For finding the closest enemy
 var red_coords=[]
+
+#currently useless
 var camera_position:Vector3
-var show_name_tag=false
 var navigation_list=[]
-var navigation_block_list=[]
+var build_spots:=[]
+
+#Containment Settings
 var containment_size:int=5
 var containment=true
+var show_containment=true
+
+#How many players
 var player_number=2
 var enemy_number=0
 var MAX_PLAYERS=30
 var MAX_ENEMYS=40
 var OVERALL_PLAYERS=70
+
+# Points for building
 var score=100
-var show_containment=true
+
+# More Info
 var explanations=false
+
+# Buildings
 var fences=[]
-signal fence_built(position:Vector3)
 var catapults=[]
-var object_under_mouse
+var spawners=[]
+var towers=[]
+signal build_destroyed(pos,type)
 var delete_mode=""
+signal fence_built(position:Vector3)
+var build_mode=0
+var object_under_mouse
+var mouse_position:=Vector3.ZERO
+
+#Cheats
+var developer_mode=false
+
+#Enemy Buildings
+var spawner_positions=[]
+var visible_spawners=[]
+
+#Round Infos
 var enemys_spawned=0
 var enemys_to_spawn=10
 var max_player_count=10
-var build_mode=0
-var spawner_positions=[]
-var visible_spawners=[]
 var round_number=0
 var max_spawner_count=3
-var towers=[]
-var build_spots:=[]
-var mouse_position:=Vector3.ZERO
-var developer_mode=false
-signal build_destroyed(pos,type)
-var spawners=[]
+var spawn_time=[10,15]
+var spawner_time=[15,20]
+var player_spawn_time=[1,2]
 var loose=false
+
 
 func _ready() -> void:
 	

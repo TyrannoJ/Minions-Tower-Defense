@@ -84,6 +84,8 @@ extends Node3D
 @onready var load_bar=$CanvasLayer/Loading_screen/VBoxContainer/load_bar
 @onready var spawner_button=$CanvasLayer/build_bar/Panel/HBoxContainer/spawner_button
 @export var player_spawner:PackedScene
+@onready var developer_button=$CanvasLayer/menu/Panel/VBoxContainer/MarginContainer6/developer
+var movement_speed=15
 var build_buttons
 var time_survived=0
 
@@ -125,6 +127,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		close_menu.show()
 		menu.show()
 		start_button.disabled=true
+		developer_button.disabled=true
 	
 		#camera_pivot.rotate_y(-event.relative.x * sensitivity)
 		#if -event.relative.x>0:
@@ -150,11 +153,11 @@ func _ready() -> void:
 	$CanvasLayer/Controls.position.x=screen.x-180
 	round_infos.hide()
 	print(screen)
-	add_base()
+	
 	Global.clicked.connect(on_player_clicked)
 	Global.add_player.connect(add_player)
 	Global.add_enemy.connect(add_enemy)
-	Global.base=base.global_position
+	
 	Global.build_destroyed.connect(on_build_destroyed)
 	
 	spawn_players()
@@ -163,6 +166,8 @@ func _ready() -> void:
 	enemy_spawns.spawner_destroyed.connect(on_enemy_spawner_destroyed)
 	loading_screen.show()
 	menu.show()
+	add_base()
+	Global.base=base.global_position
 	#spawn_weapons()
 	
 func _on_load_timer_timeout() -> void:
@@ -191,6 +196,9 @@ func _on_load_timer_timeout() -> void:
 	load_bar.value=3
 	loading_screen.hide()
 	print("done")
+	
+	
+	
 	
 	
 
@@ -238,8 +246,8 @@ func prepare_grid():
 			#build_grid.set_cell_item(pos,GridMap.INVALID_CELL_ITEM)
 	build_grid.hide()
 func add_base():
-	if base !=null:
-		base.queue_free()
+	#if base !=null:
+		#base.queue_free()
 	base=base_scene.instantiate()
 	add_child(base)
 	base.position=Vector3(0,2,0)
@@ -306,6 +314,7 @@ func spawn_players():
 		#red_persons[i].initialize(i,"red",Vector3(randi_range(-10,-20),2,randi_range(-13,13)),unique_id)
 		unique_id+=1
 func _process(delta: float) -> void:
+	
 	point_to_spawners()
 	show_information()
 	user_actions()
@@ -316,7 +325,7 @@ func _process(delta: float) -> void:
 	if !loose:
 		show_base_health()
 	Engine.time_scale=time_slider.value
-	handle_movement()
+	handle_movement(delta)
 	handle_tools()
 	handle_time()
 
@@ -443,24 +452,25 @@ func handle_tools():
 			if Input.is_action_just_pressed("mode4"):
 				Global.build_mode=3
 		tool_label.text=str(tools[Global.current_tool])
-func handle_movement():
+func handle_movement(delta):
 	if !loose and !not_started:
+		var movement_val=movement_speed*delta*(1/Engine.time_scale)
 		if Input.is_action_pressed("speed_up"):
 			speed_factor=3
 		else:
 			speed_factor=1
 		if Input.is_action_pressed("forward") and !wall_up_notifier.is_on_screen():
-			camera_pivot.position.z-=0.3*speed_factor
+			camera_pivot.position.z-=movement_val*speed_factor
 		if Input.is_action_pressed("back") and !wall_down_notifier.is_on_screen():
-			camera_pivot.position.z+=0.3*speed_factor
+			camera_pivot.position.z+=movement_val*speed_factor
 		if Input.is_action_pressed("left") and !wall_left_notifier.is_on_screen():
-			camera_pivot.position.x-=0.3*speed_factor
+			camera_pivot.position.x-=movement_val*speed_factor
 		if Input.is_action_pressed("right") and !wall_right_notifier.is_on_screen():
-			camera_pivot.position.x+=0.3*speed_factor
+			camera_pivot.position.x+=movement_val*speed_factor
 		if Input.is_action_pressed("up") and !wall_up_notifier.is_on_screen() and !wall_down_notifier.is_on_screen() and !wall_left_notifier.is_on_screen() and !wall_right_notifier.is_on_screen():
-			camera_pivot.position.y+=0.3*speed_factor
+			camera_pivot.position.y+=movement_val*speed_factor
 		if Input.is_action_pressed("down") and camera_pivot.position.y>8:
-			camera_pivot.position.y-=0.3*speed_factor
+			camera_pivot.position.y-=movement_val*speed_factor
 		
 		Global.camera_position=camera_pivot.position
 	
@@ -834,7 +844,7 @@ func add_enemy(pos):
 		current_unique_id+=1
 		red_persons[len(red_persons)-1].killed.connect(delete_player)
 		if Global.enemys_spawned >=Global.enemys_to_spawn:
-			start_new_round()
+			start_new_round(Global.round_number+1)
 			#print("a")
 		
 		
@@ -861,6 +871,7 @@ func show_loose_screen():
 
 
 func _on_restart_pressed() -> void:
+	pass
 	base.queue_free()
 	loose_screen.hide()
 	loose=false
@@ -898,7 +909,12 @@ func _on_restart_pressed() -> void:
 	#enemy_spawns.start()
 	reset_stat_board()
 	time_survived=0
-	start_new_round()
+	for x in Global.navigation_block_list:
+		for z in x:
+			z.queue_free()
+	Global.navigation_block_list.clear()
+	navigation.create_grid()
+	start_new_round(1)
 	
 func reset_stat_board():
 	name_label.text=""
@@ -963,7 +979,7 @@ func _on_start_pressed() -> void:
 	start_game()
 
 func start_game():
-	start_new_round()
+	start_new_round(1)
 	time_survived=0
 	Global.enemys_to_spawn=10
 	Spawners.start()
@@ -1137,155 +1153,7 @@ func handle_building():
 		build_position_mesh.hide()
 		
 			
-				
-				
-			
-				#
-		#elif Global.build_mode==1:
-			#
-			##build_position_mesh.position=Vector3(floorf((get_mouse_raycast().position.x+0.5)),-0.4,floorf((get_mouse_raycast().position.z+0.5)))
-			##build_position_mesh.position=Vector3(6*floorf((get_mouse_raycast().position.x+3)/6),-0.4,6*floorf((get_mouse_raycast().position.z+3)/6))
-			#
-			#
-			##var catapult_pos=Vector3(6*floorf((pos.x+3)/6),0.5,6*floorf((pos.z+3)/6))
-			#
-			#
-			#
-			#if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-				#
-				#
-				#var placable=true
-				#for c in Global.catapults:
-					#if c.position==catapult_pos:
-						#placable=false
-				#if !get_mouse_raycast().collider.is_in_group("floor"):
-					#placable=false
-				#if Global.score <=9:
-					#placable=false
-					#score_label.add_theme_color_override("font_color", Color.RED)
-					#await get_tree().create_timer(0.2).timeout
-					#score_label.add_theme_color_override("font_color", Color.WHITE)
-					#
-				#for x in range(grid_pos.x-5,grid_pos.x+1):
-					#for z in range(grid_pos.z-5,grid_pos.z+1):
-						#if build_grid.get_cell_item(Vector3i(x,-1,z)) == build_grid.INVALID_CELL_ITEM:
-							#placable=false
-				#if check_players_in_area():
-					#placable=false
-					#
-				#if placable:
-					#
-					##var grid_pos=Vector3i(int(catapult_pos.x+2),-1,int(catapult_pos.z+2))
-					#for x in range(grid_pos.x-5,grid_pos.x+1):
-						#for z in range(grid_pos.z-5,grid_pos.z+1):
-							#build_grid.set_cell_item(Vector3i(x,-1,z),GridMap.INVALID_CELL_ITEM)
-					#
-	#
-					#var ca=catapult.instantiate()
-					#ca.position=catapult_pos
-					#add_child(ca)
-					#Global.catapults.append(ca)
-					#
-					##Global.fence_built.emit(fence_pos)
-					#Global.score-=10
-			#elif Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
-				#mat.albedo_color=Color.from_hsv(0.0, 0.83, 0.86, 0.502)
-				#Global.delete_mode="catapult"
-			#if !Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and buildable:
-				#mat.albedo_color=Color.from_hsv(0.57, 0.832, 0.857, 0.5)
-				#Global.delete_mode=""
-		#elif Global.build_mode==2:
-			#
-			#
-			#
-			#if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-				#
-				#Global.delete_mode=""
-				#
-				#var placable=true
-				#for t in Global.towers:
-					#if t.position==tower_pos:
-						#placable=false
-				#if !get_mouse_raycast().collider.is_in_group("floor"):
-					#placable=false
-				#if Global.score <=4:
-					#placable=false
-					#score_label.add_theme_color_override("font_color", Color.RED)
-					#await get_tree().create_timer(0.2).timeout
-					#score_label.add_theme_color_override("font_color", Color.WHITE)
-				#for x in range(grid_pos.x-7,grid_pos.x+1):
-					#for z in range(grid_pos.z-7,grid_pos.z+1):
-						#if build_grid.get_cell_item(Vector3i(x,-1,z)) == build_grid.INVALID_CELL_ITEM:
-							#placable=false
-				#if check_players_in_area():
-					#placable=false
-				#if placable:
-					#
-					##var grid_pos=Vector3i(int(tower_pos.x+3),-1,int(tower_pos.z+3))
-					#for x in range(grid_pos.x-7,grid_pos.x+1):
-						#for z in range(grid_pos.z-7,grid_pos.z+1):
-							#build_grid.set_cell_item(Vector3i(x,-1,z),GridMap.INVALID_CELL_ITEM)
-					#
-					#var to=tower.instantiate()
-					#add_child(to)
-					#Global.towers.append(to)
-					#to.position=tower_pos
-					#Global.fence_built.emit(tower_pos)
-					#Global.score-=5
-			#elif Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
-				#mat.albedo_color=Color.from_hsv(0.0, 0.83, 0.86, 0.502)
-				#Global.delete_mode="tower"
-			#if !Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and buildable:
-				#mat.albedo_color=Color.from_hsv(0.57, 0.832, 0.857, 0.5)
-				#Global.delete_mode=""
-		#elif Global.build_mode==3:
-		#
-			#if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-				#
-				#Global.delete_mode=""
-				#
-				#var placable=true
-				#for t in Global.towers:
-					#if t.position==spawner_pos:
-						#placable=false
-				#if !get_mouse_raycast().collider.is_in_group("floor"):
-					#placable=false
-				#if Global.score <=15:
-					#placable=false
-					#score_label.add_theme_color_override("font_color", Color.RED)
-					#await get_tree().create_timer(0.2).timeout
-					#score_label.add_theme_color_override("font_color", Color.WHITE)
-				#for x in range(grid_pos.x-11,grid_pos.x+1):
-					#for z in range(grid_pos.z-11,grid_pos.z+1):
-						#if build_grid.get_cell_item(Vector3i(x,-1,z)) == build_grid.INVALID_CELL_ITEM:
-							#placable=false
-				#if check_players_in_area():
-					#placable=false
-				#if placable:
-					#
-					##var grid_pos=Vector3i(int(tower_pos.x+3),-1,int(tower_pos.z+3))
-					#for x in range(grid_pos.x-11,grid_pos.x+1):
-						#for z in range(grid_pos.z-11,grid_pos.z+1):
-							#build_grid.set_cell_item(Vector3i(x,-1,z),GridMap.INVALID_CELL_ITEM)
-					#
-					#var spa=player_spawner.instantiate()
-					#add_child(spa)
-					#Global.spawners.append(spa)
-					#spa.position=spawner_pos
-					#
-					#Global.score-=15
-			#elif Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
-				#mat.albedo_color=Color.from_hsv(0.0, 0.83, 0.86, 0.502)
-				#Global.delete_mode="spawner"
-			#if !Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and buildable:
-				#mat.albedo_color=Color.from_hsv(0.57, 0.832, 0.857, 0.5)
-				#Global.delete_mode=""
 	
-		
-#Build checklist:
-# button
-# connect button
-# turn button to pressed state
 func _on_fence_button_pressed() -> void:
 	Global.build_mode=0
 
@@ -1310,15 +1178,46 @@ func _on_inputs_pressed() -> void:
 func _on_close_inputs_pressed() -> void:
 	inputs.hide()
 	
-func start_new_round():
-	Global.round_number+=1
+func start_new_round(number):
+	Global.round_number=number
 	round_change.text="Round "+str(Global.round_number)
 	round_change.show()
 	Global.enemys_spawned=0
-	Global.enemys_to_spawn=(Global.round_number-1)*5+10
-	Global.max_spawner_count+=randi_range(1,2)
-	if Global.max_player_count<30:
-		Global.max_player_count=(Global.round_number-1)*5+10
+	if !Global.developer_mode:
+		match number:
+			1:
+				Global.enemys_to_spawn=10
+				Global.max_spawner_count=2
+				Global.max_player_count=8
+				Global.spawner_time=[20,25]
+				Global.spawn_time=[10,15]
+				Global.player_spawn_time=[3,4]
+			2:
+				Global.enemys_to_spawn=15
+				Global.max_spawner_count=4
+				Global.max_player_count=10
+				Global.spawner_time=[18,22]
+				Global.spawn_time=[8,12]
+				Global.player_spawn_time=[3,4]
+			3:
+				Global.enemys_to_spawn=20
+				Global.max_spawner_count=5
+				Global.max_player_count=12
+				Global.spawner_time=[15,20]
+				Global.spawn_time=[7,10]
+				Global.player_spawn_time=[2,3]
+			_:
+				Global.enemys_to_spawn=25
+				Global.max_spawner_count=6
+				Global.max_player_count=15
+				Global.spawner_time=[10,15]
+				Global.spawn_time=[4,6]
+				Global.player_spawn_time=[1,2]
+	else:
+		Global.enemys_to_spawn=50
+		Global.max_spawner_count=6
+		Global.max_player_count=50
+			
 	var tween=get_tree().create_tween()
 	round_change.position.y=get_window().size.y+70
 	await tween.tween_property(round_change,"position:y",-70,1).finished
@@ -1392,7 +1291,8 @@ func _on_developer_pressed() -> void:
 	Global.MAX_PLAYERS=50
 	Global.MAX_ENEMYS=50
 	Global.OVERALL_PLAYERS=400
-	enemy_spawns.development()
+	Global.spawner_time=[1,2]
+	Global.spawn_time=[1,2]
 	
 	start_game()
 	

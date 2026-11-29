@@ -35,8 +35,7 @@ func add_spawner():
 	positions.append(spa.position)
 	spawners.append(spa)
 	add_child(spa)
-	if Global.developer_mode:
-		spa.development()
+
 	
 func start():
 	#pass
@@ -54,7 +53,7 @@ func start():
 	#spawners.append(spa)
 	#add_child(spa)
 func _on_timer_timeout() -> void:
-	timer.start(randi_range(min_wait_time,max_wait_time))
+	timer.start(randi_range(Global.spawner_time[0],Global.spawner_time[1]))
 	if len(spawners)<Global.max_spawner_count:
 		add_spawner()
 		
@@ -90,6 +89,3 @@ func _process(delta: float) -> void:
 	for i in range(0,len(spawners)):
 		spawners[i].index_number=i
 	#print(spawners)
-func development():
-	min_wait_time=1
-	max_wait_time=2

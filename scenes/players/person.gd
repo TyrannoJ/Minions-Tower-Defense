@@ -96,41 +96,34 @@ func initialize(num,col,pos,un):
 		health_bar.set_surface_override_material(0,health_bar_mat)
 		anti_health_bar_mat.albedo_color=Color()
 		anti_health_bar.set_surface_override_material(0,anti_health_bar_mat)
-		
-func _physics_process(delta: float) -> void:
-	pass
+
+func _process(delta: float) -> void:
+	
 	current_damage=DPS*delta
 	name_tag.rotation.y=-rotation.y
 	name_tag.rotation.x=-PI/2
-	if color=="red":
-		tower_attack()
-	
-		
 	follow_area.color=color
 	attack_countdown-=delta
-	if attack_countdown<=0:
-		attack_players()
-		attack_countdown=0.5
-	
 	follow_mouse()
 	show_attributes()
-	pathfinder.player_position=position
-	move()
+	#pathfinder.player_position=position
 	if rotation.y==rot_y_before:
 		rotating=false
 	else:
 		rotating=true
-	handle_collisions()
 	rot_y_before=rotation.y
-	var in_area=false
-	var areas=check_area.get_overlapping_areas()
-	if color=="blue":
-		if areas !=[]:
-			in_area=true
-		if !in_area :
-			vision.set_collision_mask_value(6,false)
-		if clicked:
-			vision.set_collision_mask_value(9,false)
+	move()
+func _physics_process(delta: float) -> void:
+	
+	if color=="red":
+		tower_attack()
+	
+		
+	
+	if attack_countdown<=0:
+		attack_players()
+		attack_countdown=0.5
+
 	velocity=Vector3.ZERO	
 	movement_velocity=Vector3.ZERO
 	if !is_on_floor():
@@ -144,7 +137,7 @@ func _physics_process(delta: float) -> void:
 			thrown=false
 	rotation.x=0
 	rotation.z=0
-	#if is_on_floor():
+	
 	velocity=physics_velocity+movement_velocity
 	move_and_slide()
 	if position==last_position and !stop:
@@ -152,7 +145,8 @@ func _physics_process(delta: float) -> void:
 	else:
 		stuck=false
 	last_position=position
-		
+
+
 
 		
 func move():
@@ -794,6 +788,8 @@ func longer_new_navigation():
 				#print("4")
 			_:
 				block_value=false
+		#if block_value:
+			#print(block_value)
 		#print(block_value)
 		#print(right_mode)
 		

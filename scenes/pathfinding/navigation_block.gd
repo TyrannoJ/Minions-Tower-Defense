@@ -13,19 +13,21 @@ func initialize(pos_x,pos_z):
 		#var mesh2:=mesh_instance.mesh as TextMesh
 		#mesh2.text=str(x)+ " , " + str(z)
 func _on_timer_timeout() -> void:
+	
 	if has_overlapping_bodies():
 		filled=true
+		$MeshInstance3D.show()
 		#print(x)
 		#print(Global.navigation_list[x])
-		Global.navigation_list[x][z]=false
+		#Global.navigation_list[x][z]=false
 	else:
 		filled=false
+		$MeshInstance3D.hide()
 		#print(x)
 		#print(Global.navigation_list[x])
-		Global.navigation_list[x][z]=true
-	if filled:
-		#pass
-		$MeshInstance3D.show()
+		#Global.navigation_list[x][z]=true
+
+		
 		
 func request():
 	if has_overlapping_bodies():
@@ -39,7 +41,6 @@ func request():
 	#print(z)
 	#print("_______")
 	$Timer2.start(0.15)
-	
 	return filled
 func look():
 	$MeshInstance3D2.show()
@@ -72,3 +73,13 @@ func _on_area_entered(area: Area3D) -> void:
 
 func _on_area_exited(area: Area3D) -> void:
 	currently_colliding=null
+
+
+func _on_body_entered(body: Node3D) -> void:
+	#print(body)
+	pass
+
+
+func _on_body_exited(body: Node3D) -> void:
+	#print(body)
+	pass

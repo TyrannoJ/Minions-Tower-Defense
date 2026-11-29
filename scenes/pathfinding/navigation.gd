@@ -4,6 +4,7 @@ func _ready() -> void:
 	pass
 
 func create_grid():
+	
 	for x in range(0,240,2):
 		Global.navigation_list.append([])
 		Global.navigation_block_list.append([])

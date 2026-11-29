@@ -192,3 +192,7 @@ mode4={
 3d_physics/layer_11="boulders"
 3d_physics/layer_12="mouse_control"
 3d_physics/layer_13="attack_areas"
+
+[physics]
+
+3d/default_linear_damp=0.0
