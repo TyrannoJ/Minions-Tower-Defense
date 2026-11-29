@@ -60,7 +60,8 @@ func _on_timer_timeout() -> void:
 		
 func reset():
 	for spa in spawners:
-		spa.kill()
+		spawner_destroyed.emit(spa.position)
+		spa.queue_free()
 	spawners.clear()
 	positions=[]
 	for i in range(0,len(filled)):

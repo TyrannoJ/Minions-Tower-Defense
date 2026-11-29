@@ -26,5 +26,7 @@ func _process(delta: float) -> void:
 			#print(animations.current_animation)
 			var anim_health=int(area.health/100)*100
 			animations.seek(3.3*abs(anim_health/start_health-1),true)
+			col.scale.y=area.health/start_health
+			col.position.y=(area.health/start_health)*2
 		
 	

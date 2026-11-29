@@ -222,9 +222,9 @@ func add_trees():
 	return true
 	
 func prepare_grid():
-	for x in range(-140,140):
+	for x in range(-120,121):
 		
-		for z in range(-90,91):
+		for z in range(-70,71):
 			var pos=Vector3i(x,-1,z)
 			build_grid.set_cell_item(pos,0)
 	for x in range(-9,9):  #Das vllt noch automatisieren
@@ -877,23 +877,24 @@ func _on_restart_pressed() -> void:
 	size_slider.value=40
 	enemy_spawns.reset()
 	Spawners.reset()
+	
 	for f in Global.fences:
-		f.on_kill()
-	for t in Global.towers:
-		t.on_kill()
+		Global.build_destroyed.emit(f.position,0)
+		f.queue_free()
 	for c in Global.catapults:
-		c.kill()
+		Global.build_destroyed.emit(c.position,1)
+		c.queue_free()
+	for t in Global.towers:
+		Global.build_destroyed.emit(t.position,2)
+		t.queue_free()
 	for s in Global.spawners:
-		s.on_kill()
+		Global.build_destroyed.emit(s.position,3)
+		s.queue_free()
+	print(Global.towers)
 	Global.fences.clear()
 	Global.towers.clear()
 	Global.catapults.clear()
 	Global.spawners.clear()
-	
-	
-	for fe in Global.fences:
-		fe.queue_free()
-	Global.fences.clear()
 	#enemy_spawns.start()
 	reset_stat_board()
 	time_survived=0

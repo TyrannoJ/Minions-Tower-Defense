@@ -104,10 +104,6 @@ Your job is to defend your castle from the red minions by controlling your minio
 - make people stronger not just more
 - fix the player inspect
 - gravestones
-- tower damage
-
-- block building at players
-
 - (enemys flee from tower)
 - make players not get stuck on each other 
 
@@ -118,9 +114,11 @@ Your job is to defend your castle from the red minions by controlling your minio
 - check player y on spawn
 - reeneforcemnts button
 - spawner minion
-- fix stuff at restart (buildings, enemy spawners)
+
 - cool animation for players spawn
 - make rounds more deliberate 
+- maybe performance mode with less animations 
+- look at collission map in catapult again
 
 
 ## Done!!!!!
@@ -157,3 +155,5 @@ Your job is to defend your castle from the red minions by controlling your minio
 
 - developer mode
 - change player spawner position (as a build)
+
+- fix stuff at restart (buildings, enemy spawners)

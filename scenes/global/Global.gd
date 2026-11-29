@@ -56,7 +56,10 @@ func _ready() -> void:
 		for z in range(-90,91):
 			build_spots[x].append(false)
 			
-
+func _process(delta: float) -> void:
+	pass
+	#print(len(visible_spawners))
+	#print(visible_spawners)
 func restart():
 	target_pos=Vector3.ZERO
 	current_tool=0

@@ -246,59 +246,59 @@ func kill():
 		
 		
 			
-func make_collision_map():
-	highest_hits=[]
-	var last_colliding=false
-	var final_height=Vector3.ZERO
-	var last_collider
-	
-	for i in range(0,25):
-		collision_raycast.rotation.x=-PI/2*float(i)/50
-		#print(rad_to_deg(collision_raycast.rotation.x))
-		#print(last_colliding)
-		if collision_raycast.is_colliding():
-			last_collider=collision_raycast.get_collider()
-			last_colliding=true
-			final_height=collision_raycast.get_collision_point()
-		else:
-			if last_colliding:
-				break
-		await get_tree().physics_frame
-		#await get_tree().create_timer(0.1).timeout
-	#print(final_height)
-	var x_val=Vector3(position.x,0,position.z).distance_to(Vector3(final_height.x,0,final_height.z))
-	#print(x_val)
-	highest_hit=Vector2(x_val,final_height.y)
-	
-	collision_raycast.add_exception(last_collider)
-	highest_hits.append(highest_hit)
-	
-	last_colliding=false
-	
-	for i in range(0,25):
-		collision_raycast.rotation.x=-PI/2*float(i)/50
-		#print(rad_to_deg(collision_raycast.rotation.x))
-		#print(last_colliding)
-		if collision_raycast.is_colliding():
-			last_collider=collision_raycast.get_collider()
-			last_colliding=true
-			final_height=collision_raycast.get_collision_point()
-		else:
-			if last_colliding:
-				break
-		await get_tree().physics_frame
-		#await get_tree().create_timer(0.1).timeout
-	#print(final_height)
-	x_val=Vector3(position.x,0,position.z).distance_to(Vector3(final_height.x,0,final_height.z))
-	#print(x_val)
-	highest_hit=Vector2(x_val,final_height.y)
-	
-	collision_raycast.add_exception(last_collider)
-	highest_hits.append(highest_hit)
-	
-	#print(highest_hits)
-	collision_raycast.clear_exceptions()
-	#print(highest_hit)
+#func make_collision_map():
+	#highest_hits=[]
+	#var last_colliding=false
+	#var final_height=Vector3.ZERO
+	#var last_collider
+	#
+	#for i in range(0,25):
+		#collision_raycast.rotation.x=-PI/2*float(i)/50
+		##print(rad_to_deg(collision_raycast.rotation.x))
+		##print(last_colliding)
+		#if collision_raycast.is_colliding():
+			#last_collider=collision_raycast.get_collider()
+			#last_colliding=true
+			#final_height=collision_raycast.get_collision_point()
+		#else:
+			#if last_colliding:
+				#break
+		#await get_tree().physics_frame
+		##await get_tree().create_timer(0.1).timeout
+	##print(final_height)
+	#var x_val=Vector3(position.x,0,position.z).distance_to(Vector3(final_height.x,0,final_height.z))
+	##print(x_val)
+	#highest_hit=Vector2(x_val,final_height.y)
+	#
+	#collision_raycast.add_exception(last_collider)
+	#highest_hits.append(highest_hit)
+	#
+	#last_colliding=false
+	#
+	#for i in range(0,25):
+		#collision_raycast.rotation.x=-PI/2*float(i)/50
+		##print(rad_to_deg(collision_raycast.rotation.x))
+		##print(last_colliding)
+		#if collision_raycast.is_colliding():
+			#last_collider=collision_raycast.get_collider()
+			#last_colliding=true
+			#final_height=collision_raycast.get_collision_point()
+		#else:
+			#if last_colliding:
+				#break
+		#await get_tree().physics_frame
+		##await get_tree().create_timer(0.1).timeout
+	##print(final_height)
+	#x_val=Vector3(position.x,0,position.z).distance_to(Vector3(final_height.x,0,final_height.z))
+	##print(x_val)
+	#highest_hit=Vector2(x_val,final_height.y)
+	#
+	#collision_raycast.add_exception(last_collider)
+	#highest_hits.append(highest_hit)
+	#
+	##print(highest_hits)
+	#collision_raycast.clear_exceptions()
+	##print(highest_hit)
 			
 func make_improved_collision_map():
 	var highest_hits_local=[]
@@ -311,7 +311,7 @@ func make_improved_collision_map():
 			var pos=collision_raycast.get_collision_point()
 			var collider_pos=collider.get_node("CollisionShape3D").global_position
 			var shape=collider.get_node("CollisionShape3D").shape
-			hit.y=collider_pos.y+shape.size.y/2
+			hit.y=collider_pos.y+(shape.size.y/2)*collider.get_node("CollisionShape3D").scale.y
 			hit.x=Vector3(position.x,0,position.z).distance_to(Vector3(pos.x,0,pos.z))
 			#if hit.x > 70:
 				#break
