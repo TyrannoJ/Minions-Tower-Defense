@@ -121,6 +121,7 @@ Your job is to defend your castle from the red minions by controlling your minio
 - look at collission map in catapult again
 - fix pathfinding after restart
 - navigation at the edges
+- split controls into main,play and build mode
 
 
 ## Done!!!!!

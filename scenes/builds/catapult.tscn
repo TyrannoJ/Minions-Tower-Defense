@@ -100,8 +100,9 @@ albedo_color = Color(0, 0, 0, 1)
 
 [sub_resource type="TextMesh" id="TextMesh_dtymq"]
 material = SubResource("StandardMaterial3D_pa6a7")
-text = "hold F to load
-mouse wheel to rotate"
+text = "select with mouse wheel
+looks at mouse position
+fire with F"
 font_size = 70
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_dtymq"]
